@@ -33,7 +33,7 @@ import {
 	useTools,
 	XBoxToolbarItem,
 } from 'tldraw'
-import { fitVideoToScreen, getVideoToFit } from '../fitVideo'
+import { getSlideVideo, layOutSlide } from '../fitVideo'
 
 const SPOTLIGHT_ICON_SVG = `<svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
 <circle cx="15" cy="15" r="6" stroke="black" stroke-width="2"/>
@@ -63,17 +63,17 @@ export const uiOverrides: TLUiOverrides = {
 			kbd: 'shift+b',
 			readonlyOk: false,
 			onSelect() {
-				const video = getVideoToFit(editor)
+				const video = getSlideVideo(editor)
 				if (!video) return
 				editor.markHistoryStoppingPoint('fit video')
-				fitVideoToScreen(editor, video)
+				layOutSlide(editor, video)
 			},
 		}
 		return actions
 	},
 	translations: {
 		en: {
-			'action.fit-video': 'Fit video to screen',
+			'action.fit-video': 'Reset video slide',
 			'tool.spotlight': 'Spotlight',
 			'tool.highlight': 'Highlighter',
 			'tool.laser': 'Laser pointer',

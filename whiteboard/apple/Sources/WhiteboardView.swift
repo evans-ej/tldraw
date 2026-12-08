@@ -8,9 +8,18 @@ import WebKit
 enum WebSource {
     static let devServer = URL(string: "http://localhost:5173")!
     static let bundled = URL(string: "\(BundleSchemeHandler.scheme)://app/index.html")!
+
+    /// The page reads `board` to pick which saved board to open.
+    static func url(_ base: URL, boardID: String) -> URL {
+        var components = URLComponents(url: base, resolvingAgainstBaseURL: false)!
+        components.queryItems = [URLQueryItem(name: "board", value: boardID)]
+        return components.url!
+    }
 }
 
 struct WhiteboardView {
+    let boardID: String
+
     func makeWebView(coordinator: Coordinator) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(BundleSchemeHandler(), forURLScheme: BundleSchemeHandler.scheme)
@@ -36,17 +45,22 @@ struct WhiteboardView {
         return webView
     }
 
-    func makeCoordinator() -> Coordinator { Coordinator() }
+    func makeCoordinator() -> Coordinator { Coordinator(boardID: boardID) }
 
     final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
+        private let boardID: String
         private var triedDevServer = false
+
+        init(boardID: String) {
+            self.boardID = boardID
+        }
 
         func load(into webView: WKWebView) {
             #if DEBUG && os(macOS)
             triedDevServer = true
-            webView.load(URLRequest(url: WebSource.devServer, timeoutInterval: 2))
+            webView.load(URLRequest(url: WebSource.url(WebSource.devServer, boardID: boardID), timeoutInterval: 2))
             #else
-            webView.load(URLRequest(url: WebSource.bundled))
+            webView.load(URLRequest(url: WebSource.url(WebSource.bundled, boardID: boardID)))
             #endif
         }
 
@@ -54,7 +68,7 @@ struct WhiteboardView {
             // Dev server isn't running: fall back to the bundled build.
             if triedDevServer {
                 triedDevServer = false
-                webView.load(URLRequest(url: WebSource.bundled))
+                webView.load(URLRequest(url: WebSource.url(WebSource.bundled, boardID: boardID)))
             }
         }
 

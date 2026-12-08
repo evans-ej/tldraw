@@ -2,6 +2,7 @@ import { getAssetUrlsByImport } from '@tldraw/assets/imports.vite'
 import { useCallback } from 'react'
 import { Editor, TLComponents, Tldraw } from 'tldraw'
 import 'tldraw/tldraw.css'
+import { getPersistenceKey } from './board'
 import { VideoAutoFit } from './fitVideo'
 import { HoldToInk } from './HoldToInk'
 import { postToNative } from './nativeBridge'
@@ -38,6 +39,8 @@ const assetUrls = {
 // tldraw's default limit is 10 MB, too small for video clips.
 const MAX_ASSET_SIZE = 1024 * 1024 * 1024
 
+const persistenceKey = getPersistenceKey()
+
 export default function App() {
 	const handleMount = useCallback((editor: Editor) => {
 		editor.setCurrentTool('draw')
@@ -49,7 +52,7 @@ export default function App() {
 	return (
 		<div className="whiteboard">
 			<Tldraw
-				persistenceKey="whiteboard"
+				persistenceKey={persistenceKey}
 				licenseKey={import.meta.env.VITE_TLDRAW_LICENSE_KEY}
 				shapeUtils={shapeUtils}
 				tools={tools}

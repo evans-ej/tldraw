@@ -5,6 +5,7 @@ A native Mac and iPad/iPhone whiteboard built on the tldraw SDK. The canvas is a
 ## What's in the prototype
 
 - tldraw canvas with all default tools, saved automatically on the device.
+- **Separate boards per window**: File > New Window (Cmd+N) or the tab bar's + opens a blank board. Each window saves its own board, and windows that macOS restores at launch reopen the board they had. A window closed by hand isn't reopened, so a new window after closing them all starts blank. The board you had before this change opens in the first window after you update.
 - **Video player shape**: drop an MP4, MOV or WebM onto the board. It plays with sound and always-visible controls. Drag it by its top bar.
 - **Videos fit the screen**: a pasted or dropped video fills the window from edge to edge, between the top bar and the bottom toolbar, so it's ready to record. Press Shift+B to fit the selected video again, for example after resizing the window or zooming.
 - **Style strip**: colors, sizes and the tool settings sit in one row along the top edge, so they don't cover the board while screen recording.
@@ -60,11 +61,13 @@ tldraw is free to use in development. `npm run build:app` makes a development bu
 | Path | What it is |
 | --- | --- |
 | `web/src/App.tsx` | The tldraw canvas and its configuration |
+| `web/src/board.ts` | Picks which saved board a window opens from its `?board=` id |
 | `web/src/HoldToInk.tsx` | Hold Option to write without pressing the trackpad |
 | `web/src/PlayerVideoShapeUtil.tsx` | Video player shape |
 | `web/src/tools/` | Highlighter, laser pointer and spotlight (see below) |
 | `web/src/nativeBridge.ts` | Messages from the canvas to the Swift app |
 | `apple/project.yml` | XcodeGen project for the Mac and iOS targets |
+| `apple/Sources/WhiteboardApp.swift` | Window group that gives each window its own board id |
 | `apple/Sources/WhiteboardView.swift` | The WebKit view, dev server fallback and message handler |
 | `apple/Sources/BundleSchemeHandler.swift` | Serves the bundled canvas at `whiteboard://app` |
 
